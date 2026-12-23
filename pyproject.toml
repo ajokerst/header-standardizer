@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "header-standardizer"
+version = "1.0.0"
+description = "Turn messy column headers into clean, consistent database column names"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Alex Jokerst" }]
+dependencies = ["openpyxl>=3.1"]
+
+[project.scripts]
+header-standardizer = "header_standardizer.cli:main"
+
+[tool.setuptools]
+packages = ["header_standardizer"]

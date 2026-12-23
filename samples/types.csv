@@ -1,0 +1,4 @@
+Column,Type
+Order #,int
+Customer Name,nvarchar(100)
+Unit Price ($),"decimal(10, 2)"

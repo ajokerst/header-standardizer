@@ -1,0 +1,158 @@
+# Header Standardizer
+
+Turns messy column headers, such as `Order #` or `Unit Price ($)`, into clean and consistent names, such as `ORDER_NUM` and `UNIT_PRICE`. It is for anyone who loads CSV or Excel files into a database and wants every column named the same way.
+
+Use it in a window, where you can review and edit each name, or from the command line for many files at once. Your original files are never changed.
+
+| Original header | With the sample abbreviations |
+|---|---|
+| `Order #` | `ORDER_NUM` |
+| `Customer Name` | `CUST_NAME` |
+| `Date of Birth` | `DOB` |
+| `Discount %` | `DISCOUNT_PCT` |
+| `Total Amount` (second one) | `TTL_AMT_2` |
+
+## What you need
+
+- Python 3.10 or newer, from [python.org](https://www.python.org/downloads/). On Windows, tick **Add python.exe to PATH** in the installer.
+- A `.csv`, `.tsv`, `.txt`, `.xlsx` or `.xlsm` file with its headers in the first row
+
+## Install
+
+1. On this repository's page, click **Code**, then **Download ZIP**.
+2. Right-click the ZIP file and choose **Extract All**.
+3. Open the extracted folder, the one that contains `pyproject.toml`.
+4. Click the address bar of File Explorer, type `powershell`, and press Enter. A PowerShell window opens in that folder.
+5. Run:
+
+   ```powershell
+   pip install .
+   ```
+
+On macOS or Linux, open a terminal in that folder and run `pip install .` instead.
+
+## Use the window
+
+1. Run:
+
+   ```powershell
+   python -m header_standardizer
+   ```
+
+2. Click **Choose file...** and pick your file. The table shows each original header next to its new name.
+3. If the headers look wrong, change **Separator** (text files) or **Sheet** (Excel files) at the top right.
+4. To shorten words, click **Abbreviations...** and pick an abbreviations file. Try `samples/abbreviations.csv` first.
+5. Choose **UPPER_CASE** or **lower_case**. Tick **Split customerName** if your headers are written like `customerName`.
+6. To change a name yourself, double-click it, type the new name, and press Enter. To go back to the automatic name, clear the box and press Enter.
+7. Tick the results you want at the bottom. For the SQL script, also fill in **Schema** and **Table**.
+8. Click **Save results...** and choose a folder. The files go into a subfolder named after your file.
+
+## Use the command line
+
+Show the new names without saving anything:
+
+```powershell
+python -m header_standardizer samples/orders.csv --abbreviations samples/abbreviations.csv
+```
+
+Save every kind of result to a folder called `results`:
+
+```powershell
+python -m header_standardizer samples/orders.csv --abbreviations samples/abbreviations.csv --out results --adf --table Orders --types samples/types.csv
+```
+
+Clean a single name:
+
+```powershell
+python -m header_standardizer --name "Order #"
+```
+
+| Option | What it does |
+|---|---|
+| `-o`, `--out FOLDER` | Saves results there. Without it, names are only shown. |
+| `-a`, `--abbreviations FILE` | Uses your abbreviations file |
+| `--lower` | Lower case names |
+| `--split-camel` | Splits `customerName` into `CUSTOMER_NAME` |
+| `--max-length N` | Longest name allowed, from 8 to 128 (default 128, the SQL Server limit) |
+| `--delimiter X` | Sets the separator instead of detecting it. Type `tab` for a tab. |
+| `--sheet NAME` | Uses this Excel sheet instead of the first |
+| `--no-data` | Skips the copy of your data |
+| `--adf` | Adds the Azure Data Factory or Fabric mapping |
+| `--table NAME` | Adds the SQL rename script, for one file at a time |
+| `--schema NAME` | Schema for the SQL scripts (default `dbo`) |
+| `--types FILE` | Adds a SQL script that sets data types. Needs `--table`. |
+| `--name TEXT` | Cleans one name and prints it |
+| `--overwrite` | Replaces results that already exist |
+
+## What it saves
+
+For a file named `orders.csv`, these go into a folder named `orders`:
+
+| File | Contents |
+|---|---|
+| `orders_mapping.csv` | Every original header and its new name |
+| `orders_clean.csv` | A copy of your data with the new headers. The rest of the file is copied as is. |
+| `orders_adf_mapping.json` | The `translator` section for a Copy activity. Every column is typed as `String`. |
+| `orders_rename.sql` | `sp_rename` commands for a table that uses the old names |
+| `orders_types.sql` | `ALTER COLUMN` commands for the columns in your data types file |
+
+**Read the SQL scripts before you run them, and try them on a copy first.** Renaming a column breaks views, procedures and reports that use the old name. Changing a data type can fail or change stored values, and every column in the types script will allow `NULL`.
+
+## Your own abbreviations and data types
+
+Both are CSV files you can edit in Excel.
+
+**Abbreviations** need the columns `Word` and `Abbreviation`:
+
+```csv
+Word,Abbreviation
+Number,NUM
+Date of Birth,DOB
+```
+
+Only whole words are replaced, so `Number` does not affect `Numbered`. Phrases work too, and the longest match wins.
+
+**Data types** need the columns `Column` (the original header) and `Type`. Put quotes around a type that contains a comma:
+
+```csv
+Column,Type
+Order #,int
+Unit Price ($),"decimal(10, 2)"
+```
+
+## Naming rules
+
+1. `#` becomes `NUM`, `%` becomes `PCT` and `@` becomes `AT`.
+2. Quotes, brackets, `*`, `:` and `?` are removed.
+3. Spaces, line breaks and all other symbols become a single underscore.
+4. Letters from other languages are kept.
+5. Abbreviations are applied.
+6. Blank headers become `COLUMN_` plus their position.
+7. Repeated names get `_2`, `_3` and so on.
+
+## Limits
+
+- There is no online abbreviation lookup yet. An unfinished version is in `header_standardizer/online.py`, commented out, so nothing is sent anywhere.
+- Old `.xls` files are not supported. Open them in Excel and save as `.xlsx`.
+- Headers must be in the first row.
+- The Excel copy keeps values, formulas and most formatting, but some features, such as macros and certain charts, are lost. Formulas that refer to a table column by name are not updated.
+- Names can start with a digit. SQL Server then needs brackets around them, which the scripts include.
+
+## Problems and fixes
+
+| Problem | Fix |
+|---|---|
+| `pip` or `python` is not recognized | Reinstall Python with **Add python.exe to PATH** ticked, then open a new PowerShell window |
+| All headers appear as one long name | Change **Separator**, or use `--delimiter` |
+| "These files already exist" | Choose another folder, or add `--overwrite` |
+| `No module named tkinter` (Linux) | Run `sudo apt install python3-tk` |
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -t .
+```
+
+## License
+
+[MIT](LICENSE)
