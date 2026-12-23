@@ -7,8 +7,8 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from .core import Options, find_problems, standardize
-from .files import FileProblem, detect_delimiter, detect_encoding, list_sheets, load_abbreviations, load_types, \
-    read_headers, write_outputs
+from .files import FileProblem, choose_abbreviations, detect_delimiter, detect_encoding, list_sheets, \
+    load_abbreviations, load_types, read_headers, write_outputs
 
 BG, CARD, INK, MUTED, LINE, DARK = "#f5f5f5", "#ffffff", "#262626", "#666666", "#d4d4d4", "#404040"
 DELIMITERS = {"Comma  ,": ",", "Semicolon  ;": ";", "Tab": "\t", "Pipe  |": "|"}
@@ -19,7 +19,7 @@ class App(tk.Tk):
         super().__init__()
         self.title("Header Standardizer")
         self.geometry("980x700")
-        self.minsize(820, 580)
+        self.minsize(940, 600)
         self.configure(bg=BG)
         self.path: Path | None = None
         self.headers: list[str] = []
@@ -30,6 +30,7 @@ class App(tk.Tk):
 
         self.case = tk.StringVar(value="upper")
         self.camel = tk.BooleanVar(value=False)
+        self.built_in = tk.BooleanVar(value=False)
         self.copy_data = tk.BooleanVar(value=True)
         self.adf = tk.BooleanVar(value=False)
         self.sql = tk.BooleanVar(value=False)
@@ -38,7 +39,7 @@ class App(tk.Tk):
         self.delimiter = tk.StringVar()
         self.sheet = tk.StringVar()
         self.file_text = tk.StringVar(value="No file chosen")
-        self.abbr_text = tk.StringVar(value="None")
+        self.abbr_text = tk.StringVar(value="No file of your own")
         self.types_text = tk.StringVar(value="")
         self.status = tk.StringVar(value="Click Choose file to begin.")
         self._style()
@@ -77,13 +78,15 @@ class App(tk.Tk):
         self.pick_label = ttk.Label(top, style="Card.TLabel")
         self.pick = ttk.Combobox(top, state="readonly", width=22)
         self.pick.bind("<<ComboboxSelected>>", lambda _e: self.reload())
-        ttk.Button(top, text="Abbreviations...", command=self.choose_abbreviations).grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        ttk.Button(top, text="My abbreviations...", command=self.choose_abbreviations).grid(row=1, column=0, sticky="ew", pady=(8, 0))
         ttk.Label(top, textvariable=self.abbr_text, style="Muted.TLabel").grid(row=1, column=1, sticky="w", padx=10, pady=(8, 0))
         opts = ttk.Frame(top, style="Card.TFrame")
-        opts.grid(row=1, column=2, columnspan=2, sticky="e", pady=(8, 0))
+        opts.grid(row=2, column=0, columnspan=4, sticky="w", pady=(10, 0))
         for text, value in (("UPPER_CASE", "upper"), ("lower_case", "lower")):
             ttk.Radiobutton(opts, text=text, value=value, variable=self.case, command=self.refresh,
                             style="Card.TRadiobutton").pack(side="left", padx=(0, 10))
+        ttk.Checkbutton(opts, text="Built-in abbreviations", variable=self.built_in, command=self.refresh,
+                        style="Card.TCheckbutton").pack(side="left", padx=(0, 10))
         ttk.Checkbutton(opts, text="Split customerName", variable=self.camel, command=self.refresh,
                         style="Card.TCheckbutton").pack(side="left")
 
@@ -208,7 +211,7 @@ class App(tk.Tk):
 
     def names(self) -> list[str]:
         auto = standardize(self.headers, Options(case=self.case.get(), split_camel=self.camel.get(),
-                                                 abbreviations=self.abbreviations))
+                                                 abbreviations=choose_abbreviations(self.built_in.get(), self.abbreviations)))
         return [self.edited.get(i, name) for i, name in enumerate(auto)]
 
     def refresh(self):

@@ -48,13 +48,33 @@ def clean(text: str, split_camel: bool = False) -> str:
     return re.sub(r"_{2,}", "_", "".join(out)).strip("_").upper()
 
 
+def _plural(word: str) -> str:
+    if re.search(r"[^AEIOU_]Y$", word):
+        return word[:-1] + "IES"
+    return word + ("ES" if re.search(r"(?:S|X|Z|CH|SH)$", word) else "S")
+
+
 def _compile(abbreviations: dict[str, str]):
-    """One pattern for all words, longest first, so a replacement is never replaced again."""
+    """One pattern for all words, longest first, so a replacement is never replaced again.
+
+    Later entries win. An entry with no abbreviation cancels an earlier one for the same word.
+    """
     table = {}
+    kept = set()  # words that must stay as they are, so they get no plural either
     for word, short in abbreviations.items():
         key, value = clean(word), clean(short)
-        if key and value and key != value:
+        if not key:
+            continue
+        table.pop(key, None)
+        kept.discard(key)
+        if value and key != value:
             table[key] = value
+        else:
+            kept.add(key)
+    for key in list(table):
+        many = _plural(key)
+        if many not in kept:
+            table.setdefault(many, table[key])
     if not table:
         return None, table
     words = "|".join(re.escape(w) for w in sorted(table, key=len, reverse=True))

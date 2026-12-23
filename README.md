@@ -1,16 +1,16 @@
 # Header Standardizer
 
-Turns messy column headers, such as `Order #` or `Unit Price ($)`, into clean and consistent names, such as `ORDER_NUM` and `UNIT_PRICE`. It is for anyone who loads CSV or Excel files into a database and wants every column named the same way.
+Turns messy column headers, such as `Order #` or `Unit Price ($)`, into clean and consistent names, such as `ORDER_NUM` and `UNIT_PRICE`. It can also shorten words with a built-in list of more than 500 database abbreviations, or with your own. It is for anyone who loads CSV or Excel files into a database and wants every column named the same way.
 
 Use it in a window, where you can review and edit each name, or from the command line for many files at once. Your original files are never changed.
 
-| Original header | With the sample abbreviations |
-|---|---|
-| `Order #` | `ORDER_NUM` |
-| `Customer Name` | `CUST_NAME` |
-| `Date of Birth` | `DOB` |
-| `Discount %` | `DISCOUNT_PCT` |
-| `Total Amount` (second one) | `TTL_AMT_2` |
+| Original header | Cleaned | With the built-in abbreviations |
+|---|---|---|
+| `Order #` | `ORDER_NUM` | `ORD_NUM` |
+| `Customer Name` | `CUSTOMER_NAME` | `CUST_NM` |
+| `Bill of Lading Number` | `BILL_OF_LADING_NUMBER` | `BOL_NUM` |
+| `Discount %` | `DISCOUNT_PCT` | `DISC_PCT` |
+| `Total Amount` (second one) | `TOTAL_AMOUNT_2` | `TTL_AMT_2` |
 
 ## What you need
 
@@ -41,7 +41,7 @@ On macOS or Linux, open a terminal in that folder and run `pip install .` instea
 
 2. Click **Choose file...** and pick your file. The table shows each original header next to its new name.
 3. If the headers look wrong, change **Separator** (text files) or **Sheet** (Excel files) at the top right.
-4. To shorten words, click **Abbreviations...** and pick an abbreviations file. Try `samples/abbreviations.csv` first.
+4. To shorten words, tick **Built-in abbreviations**. To add or change some, click **My abbreviations...** and pick your own file, such as `samples/abbreviations.csv`. You can use either one or both.
 5. Choose **UPPER_CASE** or **lower_case**. Tick **Split customerName** if your headers are written like `customerName`.
 6. To change a name yourself, double-click it, type the new name, and press Enter. To go back to the automatic name, clear the box and press Enter.
 7. Tick the results you want at the bottom. For the SQL script, also fill in **Schema** and **Table**.
@@ -52,13 +52,13 @@ On macOS or Linux, open a terminal in that folder and run `pip install .` instea
 Show the new names without saving anything:
 
 ```powershell
-python -m header_standardizer samples/orders.csv --abbreviations samples/abbreviations.csv
+python -m header_standardizer samples/orders.csv --built-in
 ```
 
 Save every kind of result to a folder called `results`:
 
 ```powershell
-python -m header_standardizer samples/orders.csv --abbreviations samples/abbreviations.csv --out results --adf --table Orders --types samples/types.csv
+python -m header_standardizer samples/orders.csv --built-in --abbreviations samples/abbreviations.csv --out results --adf --table Orders --types samples/types.csv
 ```
 
 Clean a single name:
@@ -70,7 +70,8 @@ python -m header_standardizer --name "Order #"
 | Option | What it does |
 |---|---|
 | `-o`, `--out FOLDER` | Saves results there. Without it, names are only shown. |
-| `-a`, `--abbreviations FILE` | Uses your abbreviations file |
+| `-b`, `--built-in` | Uses the built-in abbreviations |
+| `-a`, `--abbreviations FILE` | Uses your abbreviations file. With `--built-in`, your entries win. |
 | `--lower` | Lower case names |
 | `--split-camel` | Splits `customerName` into `CUSTOMER_NAME` |
 | `--max-length N` | Longest name allowed, from 8 to 128 (default 128, the SQL Server limit) |
@@ -98,9 +99,17 @@ For a file named `orders.csv`, these go into a folder named `orders`:
 
 **Read the SQL scripts before you run them, and try them on a copy first.** Renaming a column breaks views, procedures and reports that use the old name. Changing a data type can fail or change stored values, and every column in the types script will allow `NULL`.
 
+## The built-in abbreviations
+
+The list is in [`header_standardizer/data/abbreviations.csv`](header_standardizer/data/abbreviations.csv), grouped into general, finance, sales, shipping, measurement and other words. It follows common database habits: `ACCT`, `QTY`, `WHSE`, `EFF`, and short endings such as `NM`, `CD`, `DT` and `AMT`.
+
+There is no single official standard, and teams differ. For example, some use `TOT` where this list uses `TTL`. If your team has its own list, use that instead, or use it on top of this one.
+
+Two different words never share an abbreviation unless they mean the same thing, such as `Percent` and `Percentage`.
+
 ## Your own abbreviations and data types
 
-Both are CSV files you can edit in Excel.
+Both are CSV files you can edit in Excel. Extra columns are ignored.
 
 **Abbreviations** need the columns `Word` and `Abbreviation`:
 
@@ -110,7 +119,9 @@ Number,NUM
 Date of Birth,DOB
 ```
 
-Only whole words are replaced, so `Number` does not affect `Numbered`. Phrases work too, and the longest match wins.
+Only whole words and their plurals are replaced, so `Number` also covers `Numbers` but not `Numbered`. Phrases work too, and the longest match wins.
+
+To keep a word from the built-in list unshortened, add it with nothing after the comma, such as `Name,`.
 
 **Data types** need the columns `Column` (the original header) and `Type`. Put quotes around a type that contains a comma:
 

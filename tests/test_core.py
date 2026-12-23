@@ -32,6 +32,11 @@ class Names(unittest.TestCase):
         self.assertEqual(self.one("Date of Birth", abbreviations=abbr), "DOB")
         self.assertEqual(self.one("Total Date", abbreviations=abbr), "SUM_DT")
 
+    def test_plurals_and_switched_off_words(self):
+        abbr = {"Category": "CAT", "Address": "ADDR", "Day": "DY", "Unit": "UN", "UNIT": ""}
+        self.assertEqual(standardize(["Categories", "Addresses", "Days", "Units", "Unit"], Options(abbreviations=abbr)),
+                         ["CAT", "ADDR", "DY", "UNITS", "UNIT"])
+
     def test_blank_headers_get_a_name(self):
         self.assertEqual(standardize(["A", "", "???", None]), ["A", "COLUMN_2", "COLUMN_3", "COLUMN_4"])
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0 - 2026-12-23
+
+### Added
+
+- A built-in list of more than 500 abbreviations for general, finance, sales, shipping and warehouse column names. Tick **Built-in abbreviations** in the window or use `--built-in`. It is off unless you choose it.
+- Your own file can change entries in the built-in list, or switch them off.
+
+### Changed
+
+- Abbreviations now also apply to simple plurals, such as `Accounts` and `Categories`.
+
 ## 1.0.0 - 2026-12-23
 
 First public version, rebuilt from several earlier scripts.

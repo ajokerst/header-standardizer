@@ -8,7 +8,8 @@ from pathlib import Path
 
 from . import __version__
 from .core import Options, standardize
-from .files import FileProblem, list_sheets, load_abbreviations, load_types, read_headers, write_outputs
+from .files import FileProblem, choose_abbreviations, list_sheets, load_abbreviations, load_types, read_headers, \
+    write_outputs
 
 
 def build_parser():
@@ -18,6 +19,8 @@ def build_parser():
     p.add_argument("--name", action="append", metavar="TEXT", help="clean one name and print it; can be repeated")
     p.add_argument("-o", "--out", type=Path, help="folder for the results; without it, names are only shown")
     p.add_argument("-a", "--abbreviations", type=Path, help="CSV file with the columns Word and Abbreviation")
+    p.add_argument("-b", "--built-in", action="store_true",
+                   help="use the built-in abbreviations; entries in your own file win")
     p.add_argument("--lower", action="store_true", help="lower case names instead of upper case")
     p.add_argument("--split-camel", action="store_true", help="split customerName into CUSTOMER_NAME")
     p.add_argument("--max-length", type=int, default=128, help="longest name allowed (8 to 128, default 128)")
@@ -59,7 +62,8 @@ def main(argv=None) -> int:
     try:
         options = Options(case="lower" if args.lower else "upper", split_camel=args.split_camel,
                           max_length=args.max_length,
-                          abbreviations=load_abbreviations(args.abbreviations) if args.abbreviations else {})
+                          abbreviations=choose_abbreviations(
+                              args.built_in, load_abbreviations(args.abbreviations) if args.abbreviations else None))
         types = load_types(args.types) if args.types else None
     except (FileProblem, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

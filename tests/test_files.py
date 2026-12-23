@@ -10,9 +10,11 @@ import openpyxl
 from openpyxl.worksheet.table import Table
 
 from header_standardizer.cli import main
-from header_standardizer.core import standardize
-from header_standardizer.files import FileProblem, load_abbreviations, load_types, read_headers, rename_sql, types_sql, write_outputs
+from header_standardizer.core import Options, clean, standardize
+from header_standardizer.files import BUILT_IN, FileProblem, choose_abbreviations, load_abbreviations, load_types, read_headers, rename_sql, types_sql, write_outputs
 
+SAME_MEANING = {"ACCT", "ALT", "AMT", "ASN", "BKORD", "CALC", "CERT", "CNCLD", "CORP", "CTRY", "DESC", "DOB", "DTTM", "EST",
+                "FOB", "HIST", "ID", "INCL", "NUM", "PCT", "PU", "QTY", "QUOT", "TS", "TTL", "UOM", "WHSE"}
 SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 
 
@@ -114,6 +116,31 @@ class Sql(Base):
         with self.assertRaises(FileProblem):
             load_abbreviations(self.file("b.csv", "x,y\n1,2\n"))
 
+    def test_your_own_entries_win_over_the_built_in_list(self):
+        own = load_abbreviations(self.file("own.csv", "Word,Abbreviation\nquantity,QNT\nName,\n"))
+        names = standardize(["Customer Quantity", "Names", "Customers"], Options(abbreviations=choose_abbreviations(True, own)))
+        self.assertEqual(names, ["CUST_QNT", "NAMES", "CUST"])
+
+    def test_built_in_list_is_sound(self):
+        with open(BUILT_IN, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+        words = [clean(r["Word"]) for r in rows]
+        self.assertEqual(len(words), len(set(words)), "a word is listed twice")
+        # Different words may share an abbreviation only when they mean the same thing.
+        same = {}
+        for r in rows:
+            self.assertRegex(r["Abbreviation"], r"^[A-Z0-9_]+$")
+            same.setdefault(r["Abbreviation"], set()).add(clean(r["Word"]))
+        shared = {a: w for a, w in same.items() if len(w) > 1}
+        for abbreviation, group in shared.items():
+            self.assertIn(abbreviation, SAME_MEANING, f"{group} would become the same name")
+        # Running the tool on its own result must change nothing.
+        options = Options(abbreviations=choose_abbreviations(True))
+        for r in rows:
+            once = standardize([r["Word"]], options)
+            self.assertEqual(once, [r["Abbreviation"]])
+            self.assertEqual(standardize(once, options), once)
+
 
 class CommandLine(Base):
     def run_cli(self, *args):
@@ -126,12 +153,16 @@ class CommandLine(Base):
         self.assertEqual(self.run_cli("--name", "Order #")[:2], (0, "ORDER_NUM\n"))
 
     def test_sample_with_everything(self):
-        code, out, _ = self.run_cli(SAMPLES / "orders.csv", "-a", SAMPLES / "abbreviations.csv", "-o", self.dir, "--adf",
+        code, out, _ = self.run_cli(SAMPLES / "orders.csv", "-b", "-a", SAMPLES / "abbreviations.csv", "-o", self.dir, "--adf",
                                     "--table", "Orders", "--types", SAMPLES / "types.csv")
         self.assertEqual(code, 0)
         self.assertEqual(len(list((self.dir / "orders").iterdir())), 5)
         with open(self.dir / "orders/orders_clean.csv", encoding="utf-8-sig", newline="") as f:
-            self.assertEqual(next(csv.reader(f))[:3], ["ORDER_NUM", "CUST_NAME", "DOB"])
+            self.assertEqual(next(csv.reader(f))[:3], ["ORD_NUM", "CUST_NAME", "DOB"])
+
+    def test_built_in_list(self):
+        code, out, _ = self.run_cli("--built-in", "--name", "Bill of Lading Number", "--name", "Less-Than-Truckload Carrier Name")
+        self.assertEqual((code, out.split()), (0, ["BOL_NUM", "LTL_CARR_NM"]))
 
     def test_one_bad_file_does_not_stop_the_rest(self):
         code, out, err = self.run_cli(self.dir / "missing.csv", self.file("ok.csv", "A b\n"))

@@ -115,7 +115,20 @@ def _read_pairs(path: Path, first: str, second: str) -> list[tuple[str, str]]:
 
 
 def load_abbreviations(path: Path) -> dict[str, str]:
-    return {w: s for w, s in _read_pairs(path, "Word", "Abbreviation") if w and s}
+    """A blank abbreviation is kept: it switches off a word from the built-in list."""
+    return {w: s for w, s in _read_pairs(path, "Word", "Abbreviation") if w}
+
+
+BUILT_IN = Path(__file__).resolve().parent / "data" / "abbreviations.csv"
+
+
+def choose_abbreviations(built_in: bool = False, own: dict[str, str] | None = None) -> dict[str, str]:
+    """The built-in list, your own list, or both. Your own entries come last, so they win."""
+    pairs = load_abbreviations(BUILT_IN) if built_in else {}
+    for word, short in (own or {}).items():
+        pairs.pop(word, None)
+        pairs[word] = short
+    return pairs
 
 
 # A type such as nvarchar(50), decimal(18, 2), datetime2(3) or varbinary(max). Anything else is refused,

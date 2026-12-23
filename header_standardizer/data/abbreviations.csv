@@ -1,0 +1,563 @@
+Word,Abbreviation,Category
+Amount,AMT,Class words
+Average,AVG,Class words
+Balance,BAL,Class words
+Code,CD,Class words
+Count,CNT,Class words
+Date,DT,Class words
+Date Time,DTTM,Class words
+Datetime,DTTM,Class words
+Description,DESC,Class words
+Flag,FLG,Class words
+Identification,ID,Class words
+Identifier,ID,Class words
+Indicator,IND,Class words
+Name,NM,Class words
+Number,NUM,Class words
+Percent,PCT,Class words
+Percentage,PCT,Class words
+Quantity,QTY,Class words
+Sequence,SEQ,Class words
+Time,TM,Class words
+Time Stamp,TS,Class words
+Timestamp,TS,Class words
+Total,TTL,Class words
+Value,VAL,Class words
+Volume,VOL,Class words
+Acc,ACCT,Other spellings
+Amnt,AMT,Other spellings
+Cntry,CTRY,Other spellings
+Descr,DESC,Other spellings
+Ident,ID,Other spellings
+Nbr,NUM,Other spellings
+Numb,NUM,Other spellings
+Percnt,PCT,Other spellings
+Qnty,QTY,Other spellings
+Quant,QTY,Other spellings
+Tot,TTL,Other spellings
+Warehse,WHSE,Other spellings
+Whs,WHSE,Other spellings
+Abbreviation,ABBR,General
+Active,ACTV,General
+Activity,ACTVTY,General
+Actual,ACTL,General
+Additional,ADDL,General
+Alternate,ALT,General
+Alternative,ALT,General
+Analysis,ANLYS,General
+Annual,ANNL,General
+Application,APPL,General
+Approval,APRVL,General
+Approved,APRVD,General
+Approximate,APPROX,General
+Assigned,ASGND,General
+Assignment,ASGMT,General
+Associate,ASSOC,General
+Association,ASSN,General
+Attribute,ATTR,General
+Authorization,AUTH,General
+Authorized,AUTHD,General
+Automatic,AUTO,General
+Available,AVAIL,General
+Beginning,BEG,General
+Calculated,CALC,General
+Calculation,CALC,General
+Calendar,CAL,General
+Canceled,CNCLD,General
+Cancellation,CNCL,General
+Cancelled,CNCLD,General
+Category,CAT,General
+Certificate,CERT,General
+Certification,CERT,General
+Change,CHG,General
+Changed,CHGD,General
+Characteristic,CHAR,General
+Class,CLS,General
+Classification,CLSFN,General
+Comment,CMNT,General
+Common,CMN,General
+Complete,CMPL,General
+Completed,CMPLD,General
+Completion,CMPLTN,General
+Component,CMPNT,General
+Condition,COND,General
+Confirmation,CNFRM,General
+Confirmed,CNFRMD,General
+Control,CTRL,General
+Conversion,CONV,General
+Converted,CNVTD,General
+Correction,CORR,General
+Create,CRT,General
+Created,CRTD,General
+Creation,CRTN,General
+Current,CURR,General
+Default,DFLT,General
+Definition,DEFN,General
+Delete,DLT,General
+Deleted,DLTD,General
+Detail,DTL,General
+Development,DEV,General
+Difference,DIFF,General
+Document,DOC,General
+Duplicate,DUP,General
+Duration,DUR,General
+Effective,EFF,General
+Eligibility,ELGBLTY,General
+Eligible,ELIG,General
+Enabled,ENBLD,General
+Error,ERR,General
+Estimate,EST,General
+Estimated,EST,General
+Exception,EXCP,General
+Expected,EXPCTD,General
+Expiration,EXP,General
+Expired,EXPD,General
+Extended,EXTD,General
+Extension,EXT,General
+External,EXTNL,General
+Frequency,FREQ,General
+General,GEN,General
+Generated,GENTD,General
+Generation,GENTN,General
+Group,GRP,General
+Header,HDR,General
+Hierarchy,HIER,General
+Historical,HIST,General
+History,HIST,General
+Image,IMG,General
+Inactive,INACTV,General
+Included,INCL,General
+Including,INCL,General
+Information,INFO,General
+Initial,INIT,General
+Instruction,INSTR,General
+Internal,INTRNL,General
+Language,LANG,General
+Level,LVL,General
+Maintenance,MAINT,General
+Management,MGMT,General
+Manual,MNL,General
+Maximum,MAX,General
+Message,MSG,General
+Method,MTHD,General
+Minimum,MIN,General
+Miscellaneous,MISC,General
+Modification,MDFN,General
+Modified,MDFD,General
+Multiple,MULT,General
+Multiplier,MLTPLR,General
+Object,OBJ,General
+Operation,OPER,General
+Operator,OPR,General
+Option,OPT,General
+Optional,OPTL,General
+Original,ORGNL,General
+Parameter,PARM,General
+Parent,PRNT,General
+Performance,PERF,General
+Permanent,PERM,General
+Position,POSN,General
+Preference,PREFRNC,General
+Preferred,PREF,General
+Previous,PREV,General
+Primary,PRIM,General
+Priority,PRTY,General
+Procedure,PRCDR,General
+Process,PROC,General
+Processed,PRCSD,General
+Processing,PRCSG,General
+Profile,PRFL,General
+Program,PGM,General
+Project,PROJ,General
+Question,QSTN,General
+Reason,RSN,General
+Record,REC,General
+Reference,REF,General
+Registration,REG,General
+Rejected,RJCTD,General
+Relationship,RELTN,General
+Release,RLS,General
+Remaining,RMNG,General
+Report,RPT,General
+Request,REQ,General
+Requested,REQSTD,General
+Required,REQD,General
+Requirement,REQMT,General
+Resource,RSRC,General
+Response,RESP,General
+Responsible,RSPNSBL,General
+Result,RSLT,General
+Review,RVW,General
+Revision,RVSN,General
+Schedule,SCHED,General
+Scheduled,SCHLD,General
+Secondary,SCNDRY,General
+Section,SECT,General
+Security,SEC,General
+Selected,SELD,General
+Signature,SIG,General
+Software,SFTWR,General
+Source,SRC,General
+Special,SPCL,General
+Specification,SPEC,General
+Standard,STD,General
+Start,STRT,General
+Statistic,STAT,General
+Status,STS,General
+Structure,STRUCT,General
+Subject,SUBJ,General
+Submitted,SBMTD,General
+Summary,SMRY,General
+Supplemental,SUPPL,General
+System,SYS,General
+Table,TBL,General
+Target,TGT,General
+Technical,TECH,General
+Temporary,TMPRY,General
+Transaction,TXN,General
+Update,UPD,General
+Updated,UPDTD,General
+Validation,VLDN,General
+Variance,VARNC,General
+Verification,VRFN,General
+Verified,VRFD,General
+Version,VER,General
+Fiscal,FSCL,Dates and periods
+Hour,HR,Dates and periods
+Minute,MINS,Dates and periods
+Month,MTH,Dates and periods
+Month to Date,MTD,Dates and periods
+Monthly,MTHLY,Dates and periods
+Period,PRD,Dates and periods
+Quarter,QTR,Dates and periods
+Quarter to Date,QTD,Dates and periods
+Quarterly,QTRLY,Dates and periods
+Second,SECS,Dates and periods
+Week,WK,Dates and periods
+Week to Date,WTD,Dates and periods
+Weekly,WKLY,Dates and periods
+Year,YR,Dates and periods
+Year over Year,YOY,Dates and periods
+Year to Date,YTD,Dates and periods
+Yearly,YRLY,Dates and periods
+Administration,ADMIN,People and organizations
+Administrator,ADMINR,People and organizations
+Agency,AGCY,People and organizations
+Agreement,AGRMT,People and organizations
+Birth Date,DOB,People and organizations
+Business,BUS,People and organizations
+Company,CO,People and organizations
+Contact,CNTCT,People and organizations
+Contract,CNTRCT,People and organizations
+Contractor,CNTRCTR,People and organizations
+Coordinator,COORD,People and organizations
+Corporate,CORP,People and organizations
+Corporation,CORP,People and organizations
+Customer,CUST,People and organizations
+Date of Birth,DOB,People and organizations
+Department,DEPT,People and organizations
+Director,DIR,People and organizations
+Division,DIV,People and organizations
+Doing Business As,DBA,People and organizations
+Education,EDUC,People and organizations
+Emergency,EMRG,People and organizations
+Employee,EMP,People and organizations
+Employer,EMPLR,People and organizations
+Employment,EMPLMT,People and organizations
+Enterprise,ENT,People and organizations
+Executive,EXEC,People and organizations
+Full Time Equivalent,FTE,People and organizations
+Gender,GNDR,People and organizations
+Government,GOVT,People and organizations
+Individual,INDIV,People and organizations
+Line of Business,LOB,People and organizations
+Manager,MGR,People and organizations
+Member,MBR,People and organizations
+Occupation,OCCUP,People and organizations
+Organization,ORG,People and organizations
+Person,PRSN,People and organizations
+Personnel,PRSNL,People and organizations
+Professional,PROF,People and organizations
+Representative,REP,People and organizations
+Salesperson,SLSPRSN,People and organizations
+Supervisor,SUPV,People and organizations
+Territory,TERR,People and organizations
+Training,TRNG,People and organizations
+Address,ADDR,Addresses and places
+Apartment,APT,Addresses and places
+Avenue,AVE,Addresses and places
+Boulevard,BLVD,Addresses and places
+Building,BLDG,Addresses and places
+Country,CTRY,Addresses and places
+County,CNTY,Addresses and places
+District,DSTRCT,Addresses and places
+East,E,Addresses and places
+Facility,FAC,Addresses and places
+Floor,FLR,Addresses and places
+Highway,HWY,Addresses and places
+International,INTL,Addresses and places
+Latitude,LAT,Addresses and places
+Location,LOC,Addresses and places
+Longitude,LONG,Addresses and places
+National,NATL,Addresses and places
+North,N,Addresses and places
+Northeast,NE,Addresses and places
+Northwest,NW,Addresses and places
+Post Office Box,PO_BOX,Addresses and places
+Postal,PSTL,Addresses and places
+Region,RGN,Addresses and places
+Regional,RGNL,Addresses and places
+Residential,RSDNTL,Addresses and places
+South,S,Addresses and places
+Southeast,SE,Addresses and places
+Southwest,SW,Addresses and places
+Street,ST,Addresses and places
+Suite,STE,Addresses and places
+Telephone,TEL,Addresses and places
+Time Zone,TZ,Addresses and places
+West,W,Addresses and places
+Zip Code,ZIP,Addresses and places
+Account,ACCT,Finance
+Accounting,ACCTG,Finance
+Accounts Payable,AP,Finance
+Accounts Receivable,AR,Finance
+Accrual,ACCR,Finance
+Accrued,ACCRD,Finance
+Adjusted,ADJD,Finance
+Adjustment,ADJ,Finance
+Allocation,ALLOC,Finance
+Allowance,ALLWNC,Finance
+Asset,ASST,Finance
+Bank,BNK,Finance
+Billing,BLG,Finance
+Budget,BDGT,Finance
+Capital,CPTL,Finance
+Chart of Accounts,COA,Finance
+Commission,COMM,Finance
+Cost of Goods Sold,COGS,Finance
+Credit,CR,Finance
+Currency,CCY,Finance
+Debit,DR,Finance
+Deduction,DED,Finance
+Deposit,DPST,Finance
+Depreciation,DEPR,Finance
+Discount,DISC,Finance
+Earnings,EARN,Finance
+Exchange,EXCH,Finance
+Expense,EXPNS,Finance
+Finance,FIN,Finance
+Financial,FINCL,Finance
+Foreign Exchange,FX,Finance
+General Ledger,GL,Finance
+Income,INCM,Finance
+Insurance,INS,Finance
+Interest,INT,Finance
+Investment,INVMT,Finance
+Invoice,INV,Finance
+Journal,JRNL,Finance
+Ledger,LDGR,Finance
+Liability,LIAB,Finance
+Margin,MRGN,Finance
+Overtime,OT,Finance
+Payable,PYBL,Finance
+Payment,PMT,Finance
+Payroll,PYRL,Finance
+Premium,PREM,Finance
+Price,PRC,Finance
+Principal,PRIN,Finance
+Profit,PRFT,Finance
+Profit and Loss,PNL,Finance
+Rebate,RBT,Finance
+Receivable,RCVBL,Finance
+Reconciliation,RECON,Finance
+Refund,RFND,Finance
+Revenue,REV,Finance
+Salary,SAL,Finance
+Subtotal,SUBTTL,Finance
+Surcharge,SURCHG,Finance
+Tax Identification Number,TIN,Finance
+Transfer,XFER,Finance
+Withholding,WTHLDG,Finance
+Write Off,WROFF,Finance
+Back Order,BKORD,"Sales, purchasing and products"
+Backorder,BKORD,"Sales, purchasing and products"
+Brand,BRND,"Sales, purchasing and products"
+Campaign,CMPGN,"Sales, purchasing and products"
+Catalog,CTLG,"Sales, purchasing and products"
+Channel,CHNL,"Sales, purchasing and products"
+Competitor,CMPTR,"Sales, purchasing and products"
+Customer Relationship Management,CRM,"Sales, purchasing and products"
+Global Trade Item Number,GTIN,"Sales, purchasing and products"
+Item,ITM,"Sales, purchasing and products"
+Manufactured,MFGD,"Sales, purchasing and products"
+Manufacturer,MFR,"Sales, purchasing and products"
+Manufacturing,MFG,"Sales, purchasing and products"
+Market,MKT,"Sales, purchasing and products"
+Marketing,MKTG,"Sales, purchasing and products"
+Material,MATL,"Sales, purchasing and products"
+Merchandise,MDSE,"Sales, purchasing and products"
+Model,MDL,"Sales, purchasing and products"
+Opportunity,OPPTY,"Sales, purchasing and products"
+Order,ORD,"Sales, purchasing and products"
+Ordered,ORDD,"Sales, purchasing and products"
+Point of Sale,POS,"Sales, purchasing and products"
+Product,PROD,"Sales, purchasing and products"
+Production,PRDTN,"Sales, purchasing and products"
+Promotion,PROMO,"Sales, purchasing and products"
+Purchase,PURCH,"Sales, purchasing and products"
+Purchase Order,PO,"Sales, purchasing and products"
+Purchasing,PURCHG,"Sales, purchasing and products"
+Quality,QUAL,"Sales, purchasing and products"
+Quotation,QUOT,"Sales, purchasing and products"
+Quote,QUOT,"Sales, purchasing and products"
+Request for Proposal,RFP,"Sales, purchasing and products"
+Request for Quote,RFQ,"Sales, purchasing and products"
+Requisition,REQN,"Sales, purchasing and products"
+Retail,RTL,"Sales, purchasing and products"
+Return,RTN,"Sales, purchasing and products"
+Return Merchandise Authorization,RMA,"Sales, purchasing and products"
+Returned,RTND,"Sales, purchasing and products"
+Sales,SLS,"Sales, purchasing and products"
+Sales Order,SO,"Sales, purchasing and products"
+Serial,SER,"Sales, purchasing and products"
+Serial Number,SN,"Sales, purchasing and products"
+Service,SVC,"Sales, purchasing and products"
+Service Level Agreement,SLA,"Sales, purchasing and products"
+Stock,STK,"Sales, purchasing and products"
+Stock Keeping Unit,SKU,"Sales, purchasing and products"
+Subscription,SUBSCR,"Sales, purchasing and products"
+Supplier,SUPLR,"Sales, purchasing and products"
+Supply,SPLY,"Sales, purchasing and products"
+Unit of Measure,UOM,"Sales, purchasing and products"
+Unit of Measurement,UOM,"Sales, purchasing and products"
+Universal Product Code,UPC,"Sales, purchasing and products"
+Vendor,VNDR,"Sales, purchasing and products"
+Warranty,WRNTY,"Sales, purchasing and products"
+Wholesale,WHSL,"Sales, purchasing and products"
+Work Order,WO,"Sales, purchasing and products"
+Accessorial,ACSRL,Shipping and warehousing
+Advance Ship Notice,ASN,Shipping and warehousing
+Advance Shipment Notice,ASN,Shipping and warehousing
+Advanced Shipping Notice,ASN,Shipping and warehousing
+Allocated,ALLOCD,Shipping and warehousing
+Appointment,APPT,Shipping and warehousing
+Arrival,ARR,Shipping and warehousing
+Arrived,ARRVD,Shipping and warehousing
+Bill of Lading,BOL,Shipping and warehousing
+Broker,BRKR,Shipping and warehousing
+Carrier,CARR,Shipping and warehousing
+Carton,CTN,Shipping and warehousing
+Cash on Delivery,COD,Shipping and warehousing
+Commodity,CMDTY,Shipping and warehousing
+Consignee,CNEE,Shipping and warehousing
+Consignment,CNSGMT,Shipping and warehousing
+Consignor,CNOR,Shipping and warehousing
+Consolidation,CNSLDN,Shipping and warehousing
+Container,CNTR,Shipping and warehousing
+Customs,CSTMS,Shipping and warehousing
+Damaged,DMGD,Shipping and warehousing
+Deadhead,DHD,Shipping and warehousing
+Delivered,DLVRD,Shipping and warehousing
+Delivery,DLVRY,Shipping and warehousing
+Departure,DEPART,Shipping and warehousing
+Destination,DEST,Shipping and warehousing
+Dispatch,DSPCH,Shipping and warehousing
+Dispatched,DSPCHD,Shipping and warehousing
+Distribution,DISTR,Shipping and warehousing
+Distribution Center,DC,Shipping and warehousing
+Driver,DRVR,Shipping and warehousing
+Electronic Data Interchange,EDI,Shipping and warehousing
+Equipment,EQUIP,Shipping and warehousing
+Estimated Time of Arrival,ETA,Shipping and warehousing
+Estimated Time of Departure,ETD,Shipping and warehousing
+Export,EXPRT,Shipping and warehousing
+Forwarder,FWDR,Shipping and warehousing
+Free on Board,FOB,Shipping and warehousing
+Freight,FRT,Shipping and warehousing
+Freight on Board,FOB,Shipping and warehousing
+Fulfillment,FLFMT,Shipping and warehousing
+Full Truckload,FTL,Shipping and warehousing
+Hazardous,HAZ,Shipping and warehousing
+Hazardous Material,HAZMAT,Shipping and warehousing
+Import,IMPRT,Shipping and warehousing
+Inbound,IB,Shipping and warehousing
+Inspection,INSP,Shipping and warehousing
+Intermodal,IMDL,Shipping and warehousing
+Inventory,INVTRY,Shipping and warehousing
+Less Than Truckload,LTL,Shipping and warehousing
+License Plate,LP,Shipping and warehousing
+Loading,LDG,Shipping and warehousing
+Logistics,LGSTCS,Shipping and warehousing
+Mileage,MLG,Shipping and warehousing
+Outbound,OB,Shipping and warehousing
+Overage Shortage and Damage,OSD,Shipping and warehousing
+Package,PKG,Shipping and warehousing
+Packaging,PKGG,Shipping and warehousing
+Packing,PCKG,Shipping and warehousing
+Pallet,PLT,Shipping and warehousing
+Partial,PRTL,Shipping and warehousing
+Pick Up,PU,Shipping and warehousing
+Pickup,PU,Shipping and warehousing
+Proof of Delivery,POD,Shipping and warehousing
+Receipt,RCPT,Shipping and warehousing
+Received,RCVD,Shipping and warehousing
+Receiving,RCVG,Shipping and warehousing
+Replenishment,REPLN,Shipping and warehousing
+Route,RTE,Shipping and warehousing
+Routing,RTG,Shipping and warehousing
+Shipment,SHPMT,Shipping and warehousing
+Shipped,SHPD,Shipping and warehousing
+Shipper,SHPR,Shipping and warehousing
+Shipping,SHPG,Shipping and warehousing
+Standard Carrier Alpha Code,SCAC,Shipping and warehousing
+Stop Off,STPOFF,Shipping and warehousing
+Storage,STRG,Shipping and warehousing
+Tracking,TRKG,Shipping and warehousing
+Tractor,TRCTR,Shipping and warehousing
+Trailer,TRLR,Shipping and warehousing
+Transit,TRNST,Shipping and warehousing
+Transportation,TRNSP,Shipping and warehousing
+Transportation Management System,TMS,Shipping and warehousing
+Truck,TRK,Shipping and warehousing
+Truckload,TL,Shipping and warehousing
+Unloading,UNLDG,Shipping and warehousing
+Vehicle,VEH,Shipping and warehousing
+Vehicle Identification Number,VIN,Shipping and warehousing
+Warehouse,WHSE,Shipping and warehousing
+Warehouse Management System,WMS,Shipping and warehousing
+Waybill,WBL,Shipping and warehousing
+Yard,YD,Shipping and warehousing
+Capacity,CPCTY,Measurements
+Celsius,CELS,Measurements
+Cubic,CUB,Measurements
+Density,DENS,Measurements
+Diameter,DIAM,Measurements
+Dimension,DIM,Measurements
+Distance,DIST,Measurements
+Fahrenheit,FAHR,Measurements
+Gallon,GAL,Measurements
+Gross,GRS,Measurements
+Height,HT,Measurements
+Hundredweight,CWT,Measurements
+Kilogram,KG,Measurements
+Kilometer,KM,Measurements
+Length,LEN,Measurements
+Liter,LTR,Measurements
+Measure,MEAS,Measurements
+Measurement,MSRMT,Measurements
+Ounce,OZ,Measurements
+Pound,LB,Measurements
+Square,SQ,Measurements
+Temperature,TEMP,Measurements
+Weight,WT,Measurements
+Width,WDTH,Measurements
+Coefficient,COEF,Numbers and math
+Cumulative,CUM,Numbers and math
+Deviation,DEVN,Numbers and math
+Factor,FCTR,Numbers and math
+Forecast,FCST,Numbers and math
+Index,IDX,Numbers and math
+Median,MED,Numbers and math
+Probability,PROB,Numbers and math
+Ratio,RTO,Numbers and math
+Standard Deviation,STDEV,Numbers and math
