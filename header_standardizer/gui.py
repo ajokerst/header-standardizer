@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import queue
+import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .core import Options, find_problems, standardize
+from . import online
+from .core import Options, clean, find_problems, standardize
 from .files import FileProblem, choose_abbreviations, detect_delimiter, detect_encoding, list_sheets, \
-    load_abbreviations, load_types, read_headers, write_outputs
+    load_abbreviations, load_types, read_headers, save_abbreviations, write_outputs
 
 BG, CARD, INK, MUTED, LINE, DARK = "#f5f5f5", "#ffffff", "#262626", "#666666", "#d4d4d4", "#404040"
 DELIMITERS = {"Comma  ,": ",", "Semicolon  ;": ";", "Tab": "\t", "Pipe  |": "|"}
@@ -25,6 +28,8 @@ class App(tk.Tk):
         self.headers: list[str] = []
         self.edited: dict[int, str] = {}      # names typed by hand, by row
         self.abbreviations: dict[str, str] = {}
+        self.abbr_path: Path | None = None
+        self.looking = False                  # an online lookup is running
         self.types: dict[str, str] | None = None
         self.editor: tk.Entry | None = None
 
@@ -80,6 +85,8 @@ class App(tk.Tk):
         self.pick.bind("<<ComboboxSelected>>", lambda _e: self.reload())
         ttk.Button(top, text="My abbreviations...", command=self.choose_abbreviations).grid(row=1, column=0, sticky="ew", pady=(8, 0))
         ttk.Label(top, textvariable=self.abbr_text, style="Muted.TLabel").grid(row=1, column=1, sticky="w", padx=10, pady=(8, 0))
+        self.suggest_button = ttk.Button(top, text="Suggest online...", command=self.suggest, state="disabled")
+        self.suggest_button.grid(row=1, column=2, columnspan=2, sticky="e", padx=(10, 0), pady=(8, 0))
         opts = ttk.Frame(top, style="Card.TFrame")
         opts.grid(row=2, column=0, columnspan=4, sticky="w", pady=(10, 0))
         for text, value in (("UPPER_CASE", "upper"), ("lower_case", "lower")):
@@ -193,7 +200,79 @@ class App(tk.Tk):
         except (FileProblem, OSError) as exc:
             messagebox.showerror("Could not read the abbreviations", str(exc), parent=self)
             return
+        self.abbr_path = Path(name)
         self.abbr_text.set(f"{Path(name).name} ({len(self.abbreviations)} words)")
+        self.refresh()
+
+    # --- online suggestions ---------------------------------------------------
+
+    def suggest(self):
+        """Ask, look the words up in the background, then show the choices."""
+        self._end_edit(True)
+        words = online.words_to_look_up(self.headers, choose_abbreviations(self.built_in.get(), self.abbreviations), self.camel.get())
+        if not words:
+            messagebox.showinfo("Nothing to look up", "Every longer word already has an abbreviation.", parent=self)
+            return
+        try:
+            online.credentials()
+        except FileProblem as exc:
+            messagebox.showinfo("An account is needed", str(exc), parent=self)
+            return
+        more = f"\n\nOnly the first {online.DAILY_LIMIT} of {len(words)} are used, the daily limit of a free account." if len(words) > online.DAILY_LIMIT else ""
+        words = words[:online.DAILY_LIMIT]
+        if not messagebox.askyesno("Send these words?", f"These {len(words)} words from your headers will be sent to {online.SERVICE}:\n\n"
+                                   f"{', '.join(words)}{more}\n\nSend them?", parent=self, default="no"):
+            return
+        self.looking = True
+        self.suggest_button.configure(state="disabled")
+        news: queue.Queue = queue.Queue()
+
+        def work():
+            try:
+                news.put(("done", online.suggest(words, lambda i, word: news.put(("step", f"Looking up {i + 1} of {len(words)}: {word}")))))
+            except Exception as exc:  # never leave the window waiting; the text could hold the token
+                news.put(("done", ({}, f"The lookup failed ({type(exc).__name__}).")))
+
+        threading.Thread(target=work, daemon=True).start()
+        self._watch(news)
+
+    def _watch(self, news):
+        try:
+            while True:
+                kind, value = news.get_nowait()
+                if kind == "step":
+                    self.status.set(value)
+                    continue
+                self.looking = False
+                self.refresh()
+                found, problem = value
+                if problem:
+                    messagebox.showwarning("Stopped early", problem, parent=self)
+                if found:
+                    Picker(self, found)
+                elif not problem:
+                    messagebox.showinfo("No suggestions", "No abbreviations were found for these words.", parent=self)
+                return
+        except queue.Empty:
+            self.after(100, lambda: self._watch(news))
+
+    def use_picks(self, picked: dict[str, str]):
+        self.abbreviations = {**self.abbreviations, **picked}
+        path = self.abbr_path
+        if path is None or not messagebox.askyesno("Save them too?", f"Also add these {len(picked)} to {path.name}?", parent=self):
+            name = None if path else filedialog.asksaveasfilename(
+                title="Save your abbreviations (Cancel: use them only this time)", defaultextension=".csv",
+                initialfile="my_abbreviations.csv", filetypes=[("CSV files", "*.csv")], confirmoverwrite=False)
+            path = Path(name) if name else None
+        if path:
+            try:
+                save_abbreviations(path, picked)
+                self.abbr_path = path
+                self.abbreviations = {**load_abbreviations(path), **self.abbreviations}
+            except (FileProblem, OSError) as exc:
+                messagebox.showerror("Could not save the abbreviations", str(exc), parent=self)
+        label = self.abbr_path.name if self.abbr_path else "Not saved in a file"
+        self.abbr_text.set(f"{label} ({len(self.abbreviations)} words)")
         self.refresh()
 
     def choose_types(self):
@@ -225,6 +304,7 @@ class App(tk.Tk):
             by_hand = f", {len(self.edited)} edited by hand" if self.edited else ""
             self.status.set(f"{len(names)} columns, {changed} changed{by_hand}")
         self.save_button.configure(state="normal" if self.headers else "disabled")
+        self.suggest_button.configure(state="normal" if self.headers and not self.looking else "disabled")
 
     def _scroll(self, *args):
         self._end_edit(True)
@@ -302,6 +382,44 @@ class App(tk.Tk):
             self.configure(cursor="")
         self.status.set(f"Saved {len(written)} files in {written[0].parent}")
         messagebox.showinfo("Saved", "Saved in " + str(written[0].parent) + ":\n\n" + "\n".join(p.name for p in written), parent=self)
+
+
+class Picker(tk.Toplevel):
+    """One line per word, with the suggestions in a list. Blank leaves the word as it is."""
+
+    def __init__(self, app: App, found: dict[str, list[str]]):
+        super().__init__(app, bg=CARD)
+        self.app = app
+        self.title("Pick abbreviations")
+        self.geometry("460x480")
+        self.transient(app)
+        ttk.Label(self, text="Pick one or type your own. Blank words stay as they are.", style="Muted.TLabel").pack(anchor="w", padx=14, pady=(12, 6))
+        bar = ttk.Frame(self, style="Card.TFrame")
+        bar.pack(side="bottom", fill="x", padx=14, pady=12)
+        ttk.Button(bar, text="Use these", style="Main.TButton", command=self.use).pack(side="right")
+        ttk.Button(bar, text="Cancel", command=self.destroy).pack(side="right", padx=(0, 8))
+        canvas = tk.Canvas(self, bg=CARD, highlightthickness=0)
+        scroll = ttk.Scrollbar(self, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        canvas.pack(fill="both", expand=True, padx=(14, 0))
+        rows = ttk.Frame(canvas, style="Card.TFrame")
+        canvas.create_window(0, 0, window=rows, anchor="nw")
+        rows.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
+        self.boxes = {}
+        for i, (word, choices) in enumerate(found.items()):
+            ttk.Label(rows, text=word, style="Card.TLabel", width=28).grid(row=i, column=0, sticky="w", pady=3)
+            box = ttk.Combobox(rows, values=["", *choices], width=16)
+            box.grid(row=i, column=1, pady=3)
+            box.bind("<MouseWheel>", lambda _e: "break")  # scrolling must not change a choice
+            self.boxes[word] = box
+        self.grab_set()
+
+    def use(self):
+        picked = {word: clean(box.get()) for word, box in self.boxes.items() if clean(box.get())}
+        self.destroy()
+        if picked:
+            self.app.use_picks(picked)
 
 
 def run() -> int:

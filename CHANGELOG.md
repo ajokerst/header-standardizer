@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 - 2026-12-24
+
+### Added
+
+- Optional online lookup for words without an abbreviation: **Suggest online...** in the window, or `--suggest`. It shows the words and asks before sending them, and you pick every abbreviation yourself.
+- Your picks can be added to your abbreviations file.
+
 ## 1.1.0 - 2026-12-23
 
 ### Added

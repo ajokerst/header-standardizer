@@ -7,9 +7,9 @@ import sys
 from pathlib import Path
 
 from . import __version__
-from .core import Options, standardize
+from .core import Options, clean, standardize
 from .files import FileProblem, choose_abbreviations, list_sheets, load_abbreviations, load_types, read_headers, \
-    write_outputs
+    save_abbreviations, write_outputs
 
 
 def build_parser():
@@ -21,6 +21,9 @@ def build_parser():
     p.add_argument("-a", "--abbreviations", type=Path, help="CSV file with the columns Word and Abbreviation")
     p.add_argument("-b", "--built-in", action="store_true",
                    help="use the built-in abbreviations; entries in your own file win")
+    p.add_argument("--suggest", action="store_true",
+                   help="look up abbreviations online for words that have none; asks first, and saves your picks "
+                        "in the --abbreviations file")
     p.add_argument("--lower", action="store_true", help="lower case names instead of upper case")
     p.add_argument("--split-camel", action="store_true", help="split customerName into CUSTOMER_NAME")
     p.add_argument("--max-length", type=int, default=128, help="longest name allowed (8 to 128, default 128)")
@@ -34,6 +37,53 @@ def build_parser():
     p.add_argument("--overwrite", action="store_true", help="replace results that already exist")
     p.add_argument("--version", action="version", version=__version__)
     return p
+
+
+def _answer(question: str) -> str:
+    try:
+        return input(question).strip()
+    except EOFError:  # nobody is there to answer
+        print()
+        return ""
+
+
+def _suggest(args, options) -> None:
+    """Ask, look up, let the person pick, and save the picks."""
+    from . import online
+    headers = [h for path in args.files for h in read_headers(path, args.delimiter, args.sheet)] + (args.name or [])
+    words = online.words_to_look_up(headers, options.abbreviations, options.split_camel)
+    if not words:
+        print("Every longer word already has an abbreviation, so there is nothing to look up.")
+        return
+    online.credentials()
+    if len(words) > online.DAILY_LIMIT:
+        print(f"{len(words)} words have no abbreviation. A free account allows {online.DAILY_LIMIT} lookups a day, so only the first {online.DAILY_LIMIT} are used.")
+        words = words[:online.DAILY_LIMIT]
+    print(f"These {len(words)} words would be sent to {online.SERVICE}:\n  {', '.join(words)}")
+    if _answer("Send them? [y/N] ").lower() not in ("y", "yes"):
+        print("Nothing was sent.")
+        return
+    found, problem = online.suggest(words, lambda i, word: print(f"  {i + 1}/{len(words)} {word}", file=sys.stderr))
+    if problem:
+        print(f"Stopped early: {problem}", file=sys.stderr)
+    picked = {}
+    if found:
+        print("\nType a number, or your own abbreviation. Press Enter to leave the word as it is.")
+    for word, choices in found.items():
+        reply = _answer(f"{word}:  " + "  ".join(f"{n}) {c}" for n, c in enumerate(choices, 1)) + "  > ")
+        if reply.isdigit():
+            if 1 <= int(reply) <= len(choices):
+                picked[word] = choices[int(reply) - 1]
+            else:
+                print("  No such number, so the word stays as it is.")
+        elif clean(reply):
+            picked[word] = clean(reply)
+    if missing := [w for w in words if w not in found]:
+        print(f"No suggestions for: {', '.join(missing)}")
+    if picked:
+        save_abbreviations(args.abbreviations, picked)
+        options.abbreviations.update(picked)
+        print(f"Added {len(picked)} to {args.abbreviations}")
 
 
 def main(argv=None) -> int:
@@ -51,6 +101,8 @@ def main(argv=None) -> int:
         parser.error("--types needs --table")
     if (args.adf or args.table) and not args.out:
         parser.error("--adf and --table need --out")
+    if args.suggest and not args.abbreviations:
+        parser.error("--suggest needs --abbreviations, the file to save your picks in; it is created if it doesn't exist")
     if args.delimiter:
         args.delimiter = "\t" if args.delimiter.lower() in ("tab", "\\t") else args.delimiter
         if len(args.delimiter) != 1:
@@ -63,8 +115,11 @@ def main(argv=None) -> int:
         options = Options(case="lower" if args.lower else "upper", split_camel=args.split_camel,
                           max_length=args.max_length,
                           abbreviations=choose_abbreviations(
-                              args.built_in, load_abbreviations(args.abbreviations) if args.abbreviations else None))
+                              args.built_in, load_abbreviations(args.abbreviations)
+                              if args.abbreviations and (args.abbreviations.exists() or not args.suggest) else None))
         types = load_types(args.types) if args.types else None
+        if args.suggest:
+            _suggest(args, options)
     except (FileProblem, OSError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 2

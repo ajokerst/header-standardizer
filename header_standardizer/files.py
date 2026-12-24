@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import codecs
 import csv
+import io
 import json
 import os
 import re
@@ -117,6 +118,33 @@ def _read_pairs(path: Path, first: str, second: str) -> list[tuple[str, str]]:
 def load_abbreviations(path: Path) -> dict[str, str]:
     """A blank abbreviation is kept: it switches off a word from the built-in list."""
     return {w: s for w, s in _read_pairs(path, "Word", "Abbreviation") if w}
+
+
+def save_abbreviations(path: Path, pairs: dict[str, str]) -> None:
+    """Add words to an abbreviations file, or create it. Everything already in the file stays as it is."""
+    path = Path(path)
+    out = io.StringIO()
+    if path.exists():
+        load_abbreviations(path)  # refuses a file that is not an abbreviations file
+        encoding = detect_encoding(path)
+        delimiter = detect_delimiter(path, encoding)
+        text = path.read_bytes().decode(encoding)
+        columns = [(c or "").strip().lower() for c in next(csv.reader(io.StringIO(text, newline=""), delimiter=delimiter))]
+        ending = "\r\n" if "\r\n" in text else "\n"
+        if not text.endswith("\n"):
+            text += ending
+    else:
+        encoding, delimiter, columns, ending, text = "utf-8-sig", ",", ["word", "abbreviation"], "\r\n", "Word,Abbreviation\r\n"
+    writer = csv.writer(out, delimiter=delimiter, lineterminator=ending)
+    for word, short in pairs.items():
+        writer.writerow([{"word": word, "abbreviation": short}.get(c, "") for c in columns])
+    try:
+        data = (text + out.getvalue()).encode(encoding)
+    except UnicodeEncodeError:
+        raise FileProblem(f"{path.name} can't hold these letters. Save it as UTF-8 in your editor first.") from None
+    part = path.with_name(path.name + ".part")
+    part.write_bytes(data)
+    os.replace(part, path)
 
 
 BUILT_IN = Path(__file__).resolve().parent / "data" / "abbreviations.csv"

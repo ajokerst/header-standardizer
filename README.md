@@ -72,6 +72,7 @@ python -m header_standardizer --name "Order #"
 | `-o`, `--out FOLDER` | Saves results there. Without it, names are only shown. |
 | `-b`, `--built-in` | Uses the built-in abbreviations |
 | `-a`, `--abbreviations FILE` | Uses your abbreviations file. With `--built-in`, your entries win. |
+| `--suggest` | Looks up abbreviations online, after asking. Needs `--abbreviations`. See [Look up abbreviations online](#look-up-abbreviations-online-optional). |
 | `--lower` | Lower case names |
 | `--split-camel` | Splits `customerName` into `CUSTOMER_NAME` |
 | `--max-length N` | Longest name allowed, from 8 to 128 (default 128, the SQL Server limit) |
@@ -131,6 +132,34 @@ Order #,int
 Unit Price ($),"decimal(10, 2)"
 ```
 
+## Look up abbreviations online (optional)
+
+For words that no list covers, the tool can ask the dictionary at [abbreviations.com](https://www.abbreviations.com). It is off until you start it, and you choose every abbreviation yourself.
+
+**What is sent:** single words from your headers, such as `WAREHOUSE`, after showing them to you and asking. Whole headers, file names and data are never sent. If your column names are confidential, don't use this.
+
+Set it up once:
+
+1. Ask for a free account at [abbreviations.com/api.php](https://www.abbreviations.com/api.php). You get a user ID and a token. The free account allows 100 lookups a day, and each word is one lookup.
+2. Open PowerShell and run these two lines, with your own values between the quotes:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable("STANDS4_UID", "your user ID", "User")
+   [Environment]::SetEnvironmentVariable("STANDS4_TOKEN", "your token", "User")
+   ```
+
+3. Close PowerShell and open it again.
+
+**In the window:** choose a file, click **Suggest online...**, check the words, and click **Yes**. Pick an abbreviation for each word or type your own, then click **Use these**. You can save your choices in your abbreviations file.
+
+**On the command line:** add `--suggest` and the file to save your choices in. The file is created if it doesn't exist.
+
+```powershell
+python -m header_standardizer samples/orders.csv --built-in --suggest --abbreviations my_abbreviations.csv
+```
+
+Turn on the built-in list too, so that common words don't use up your lookups. The dictionary belongs to STANDS4 and has its own [terms](https://www.abbreviations.com/terms.php), so don't use this to copy it in bulk.
+
 ## Naming rules
 
 1. `#` becomes `NUM`, `%` becomes `PCT` and `@` becomes `AT`.
@@ -143,7 +172,6 @@ Unit Price ($),"decimal(10, 2)"
 
 ## Limits
 
-- There is no online abbreviation lookup yet. An unfinished version is in `header_standardizer/online.py`, commented out, so nothing is sent anywhere.
 - Old `.xls` files are not supported. Open them in Excel and save as `.xlsx`.
 - Headers must be in the first row.
 - The Excel copy keeps values, formulas and most formatting, but some features, such as macros and certain charts, are lost. Formulas that refer to a table column by name are not updated.
@@ -156,6 +184,7 @@ Unit Price ($),"decimal(10, 2)"
 | `pip` or `python` is not recognized | Reinstall Python with **Add python.exe to PATH** ticked, then open a new PowerShell window |
 | All headers appear as one long name | Change **Separator**, or use `--delimiter` |
 | "These files already exist" | Choose another folder, or add `--overwrite` |
+| "Invalid User ID" or a similar refusal | Check both values in step 2 above, then open a new PowerShell window |
 | `No module named tkinter` (Linux) | Run `sudo apt install python3-tk` |
 
 ## Tests
