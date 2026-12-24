@@ -41,7 +41,13 @@ def detect_delimiter(path: Path, encoding: str) -> str:
     if path.suffix.lower() == ".tsv":
         return "\t"
     with open(path, encoding=encoding, errors="replace", newline="") as f:
-        first = f.readline()
+        first = record = f.readline()
+        # A quoted header can contain a line break. Give up after a while: it may be a stray quote.
+        for _ in range(50):
+            if record.count('"') % 2 == 0:
+                first = record
+                break
+            record += f.readline()
     line = re.sub(r'"[^"]*"', "", first)  # ignore delimiters inside quotes
     best = max(",;\t|", key=line.count)
     return best if line.count(best) else ","
@@ -304,6 +310,9 @@ def _copy_excel(source: Path, target: Path, names, sheet):
     book = _open_workbook(source)
     try:
         ws = _pick_sheet(book, sheet, source)
+        for merged in list(ws.merged_cells.ranges):
+            if merged.min_row == 1:  # only the first cell of a merged range can hold a name
+                ws.unmerge_cells(str(merged))
         for i, name in enumerate(names, 1):
             ws.cell(row=1, column=i).value = name
         for tbl in ws.tables.values():

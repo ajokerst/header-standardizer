@@ -11,7 +11,7 @@ from openpyxl.worksheet.table import Table
 
 from header_standardizer.cli import main
 from header_standardizer.core import Options, clean, standardize
-from header_standardizer.files import BUILT_IN, FileProblem, choose_abbreviations, load_abbreviations, load_types, read_headers, rename_sql, types_sql, write_outputs
+from header_standardizer.files import detect_delimiter, BUILT_IN, FileProblem, choose_abbreviations, load_abbreviations, load_types, read_headers, rename_sql, types_sql, write_outputs
 
 SAME_MEANING = {"ACCT", "ALT", "AMT", "ASN", "BKORD", "CALC", "CERT", "CNCLD", "CORP", "CTRY", "DESC", "DOB", "DTTM", "EST",
                 "FOB", "HIST", "ID", "INCL", "NUM", "PCT", "PU", "QTY", "QUOT", "TS", "TTL", "UOM", "WHSE"}
@@ -47,6 +47,18 @@ class Reading(Base):
         for name, data in (("a.xls", b"x"), ("a.pdf", b"x"), ("empty.csv", b""), ("bad.xlsx", b"x")):
             with self.assertRaises(FileProblem):
                 read_headers(self.file(name, data))
+
+
+    def test_lower_case_names_stay_within_the_maximum_length(self):
+        names = standardize(["\u0130STANBUL KODU", "\u0130STANBUL NO"], Options(case="lower", max_length=8))
+        self.assertLessEqual(max(map(len, names)), 8)
+        self.assertEqual(len(set(names)), 2)
+
+    def test_separator_with_a_line_break_in_a_header(self):
+        path = self.file("a.csv", '"Order\r\nNumber";Customer;"Total, USD"\r\n1;Ann;12,50\r\n')
+        self.assertEqual(detect_delimiter(path, "utf-8"), ";")
+        path = self.file("b.csv", 'Pipe 5" long;Name;Size\n' + "1,1;a;b\n" * 200)
+        self.assertEqual(detect_delimiter(path, "utf-8"), ";")
 
 
 class Writing(Base):
@@ -93,6 +105,21 @@ class Writing(Base):
         self.assertEqual(data["type"], "TabularTranslator")
         self.assertEqual(data["mappings"][0]["source"]["name"], "A b")
         self.assertEqual(data["mappings"][0]["sink"]["name"], "A_B")
+
+
+    def test_excel_copy_with_merged_headers(self):
+        book = openpyxl.Workbook()
+        book.active.append(["Order", None, "Qty"])
+        book.active.append([1, 2, 3])
+        book.active.append(["x", "y", None])
+        book.active.merge_cells("A1:B1")
+        book.active.merge_cells("B3:C3")
+        source = self.dir / "merged.xlsx"
+        book.save(source)
+        write_outputs(source, ["Order", "", "Qty"], ["ORDER", "COLUMN_2", "QTY"], self.dir)
+        sheet = openpyxl.load_workbook(self.dir / "merged/merged_clean.xlsx").active
+        self.assertEqual([c.value for c in sheet[1]], ["ORDER", "COLUMN_2", "QTY"])
+        self.assertEqual([str(r) for r in sheet.merged_cells.ranges], ["B3:C3"])
 
 
 class Sql(Base):

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The separator is found correctly when a quoted header contains a line break.
+- An Excel file with merged header cells no longer stops with an error. The header cells are unmerged in the copy so that every column gets its own name.
+- Lower-case names no longer end up longer than the maximum length.
+
 ## 1.2.0 - 2026-12-24
 
 ### Added

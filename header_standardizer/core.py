@@ -92,8 +92,9 @@ def standardize(headers: list[str], options: Options | None = None) -> list[str]
         if pattern:
             name = pattern.sub(lambda m: table[m.group(0)], name)
         names.append(name or f"COLUMN_{position}")
-    names = make_unique(names, options.max_length)
-    return [n.lower() for n in names] if options.case == "lower" else names
+    if options.case == "lower":  # first, because a few letters get longer in lower case
+        names = [n.lower() for n in names]
+    return make_unique(names, options.max_length)
 
 
 def make_unique(names: list[str], max_length: int = MAX_SQL_NAME) -> list[str]:
