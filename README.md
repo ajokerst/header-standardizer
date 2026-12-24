@@ -4,6 +4,10 @@ Turns messy column headers, such as `Order #` or `Unit Price ($)`, into clean an
 
 Use it in a window, where you can review and edit each name, or from the command line for many files at once. Your original files are never changed.
 
+![Nine messy column headers beside their cleaned names](docs/screenshots/window.png)
+
+*The files are `samples/orders.csv` and `samples/abbreviations.csv`.*
+
 | Original header | Cleaned | With the built-in abbreviations |
 |---|---|---|
 | `Order #` | `ORDER_NUM` | `ORD_NUM` |
